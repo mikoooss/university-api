@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    * {
+        margin: 0;
+    }
+
+    body {
+        background-color: #141413;
+        margin: 0;
+        color: white;
+        font-family: sans-serif;
+    }
+
+    main {
+        padding: 30px;
+        background-color: #1A1A2E;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    select {
+        background-color: #30302E;
+        color: white;
+        border-radius: 5px;
+        padding: 5px;
+        border: 1px solid gray;
+        cursor: pointer;
+    }
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        gap: 10px;
+        background-color: transparent;
+        border: 1px solid gray;
+        color: white;
+        border-radius: 10px;
+        padding: 10px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    button:hover {
+        transition: 0.2s ease;
+        background-color: #30302E;
+    }
+
+    input {
+        background-color: #30302E;
+        color: white;
+        border: 1px solid gray;
+        border-radius: 5px;
+        padding: 10px;
+        width: 80%;
+    }
+
+    .icon {
+        width: 20px;
+    }
+
+    .info-text {
+        color: rgb(200, 200, 200);
+    }
+
+    section {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        height: 40px;
+    }
+
+    .statistics {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding: 20px;
+        gap: 10px;
+    }
+
+    .container h3 {
+        font-size: 20px;
+        font-weight: 100;
+    }
+
+    .container span {
+        font-weight: 100;
+        font-size: 14px;
+        opacity: 0.7;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 20px;
+        background-color: #30302E;
+        width: 28%;
+        border-radius: 10px;
+        border: 1px solid rgb(128, 128, 128);
+    }
+
+    .boxes {
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        gap: 30px;
+    }
+
+    .box {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 20px;
+        background-color: #30302E;
+        border-radius: 10px;
+        border: 1px solid rgb(128, 128, 128);
+        transition: 0.2s ease;
+    }
+
+    .box:hover {
+        transition: 0.2s ease;
+        border: 1px solid #3C3978;
+    }
+
+    .degrees, .quantity {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    hr {
+        opacity: 0.1;
+    }
+
+    .degree {
+        padding: 5px 10px;
+        background-color: #F0FDF4;
+        border: 2px solid #F0FDF4;
+        color: #697b56;
+        font-weight: 600;
+        border-radius: 25px;
+        transition: 0.1s ease;
+    }
+
+    .degree:hover {
+        transition: 0.1s ease;
+        border: 2px solid #697b56;
+    }
+
+    .quantity-1 {
+        font-size: 14px;
+    }
+
+    .quantity-2 {
+        font-size: 14px;
+        opacity: 0.7;
+    }
+
+    .show {
+        padding: 20px;
+        display: flex;
+        gap: 5px;
+        font-size: 16px;
+        font-weight: 100;
+    }
+
+    .qu {
+        font-weight: 600;
+    }
+</style>
+<body>
+    <main>
+        <h2 class="main-text">University Finder</h2>
+        <p class="info-text">Search universities across te USA & Canada</p>
+        <section>
+            <select id="select-country">
+                <option value="USA">USA</option>
+                <option value="Canada">Canada</option>
+            </select>
+            <input type="text" placeholder="Enter a university..">
+            <button>
+                <img src="images/icons8-search-50 (5).png" class="icon">
+                <p>Search</p>
+            </button>
+        </section>
+    </main>
+    <div class="statistics">
+        <div class="container">
+            <h3>4,891</h3>
+            <span>Universities</span>
+        </div>
+        <div class="container">
+            <h3>2</h3>
+            <span>Countries</span>
+        </div>
+        <div class="container">
+            <h3 id="result">0</h3>
+            <span>Results found</span>
+        </div>
+    </div>
+    <h3 class="show"></h3>
+    <div class="boxes">
+    </div>
+    <script>
+        const input = document.querySelector('input')
+        const btn = document.querySelector('button')
+        const select = document.querySelector('select')
+        const result = document.getElementById('result')
+        const degrees = document.querySelector('.degrees')
+        const degree = document.querySelector('.degree')
+        const name = document.querySelector('.name')
+        const place = document.querySelector('.place')
+        const show = document.querySelector('.show')
+        const API_KEY = '54W5JOhCqSUO4F2nmY0etLOOY3qXQPDK34n177k2'
+
+        async function getUniversity() {
+            const userUniversity = input.value.trim()
+            const url = `https://api.api-ninjas.com/v1/university?name=${userUniversity}&country=${select.value}`
+            const data = await fetch(url, {headers: {'X-Api-Key': API_KEY}})
+            const response = await data.json()
+            console.log(response)
+            
+            result.textContent = response.length
+            show.innerHTML = `Showing <span class="qu">${response.length} results</span> for "${userUniversity}"`
+
+            const boxes = document.querySelector('.boxes')
+            boxes.innerHTML = ''
+
+            response.forEach(uni => {
+                const box = document.createElement('div')
+                box.classList.add('box')
+            
+                const degrees = uni.degree_types.map(d => `<span class="degree">${d}</span>`).join('')
+            
+                box.innerHTML = `
+                    <p class="name" style="font-size: 18px; font-weight: 600;">${uni.name}</p>
+                    <p class="place" style="opacity: 0.7; font-size: 14px;"> ${uni.city}, ${uni.state} · ${uni.country}</p>
+                    <hr>
+                    <div class="degrees">${degrees}</div>
+                    <hr>
+                    <div class="quantity">
+                        <span class="quantity-1"> ${uni.enrollment || 'N/A'} students</span>
+                        <span class="quantity-2">· ${uni.student_faculty_ratio || 'N/A'} ratio</span>
+                        <span class="quantity-2">· $${uni.tuition || 'N/A'} / year</span>
+                    </div>
+                `
+                
+                boxes.appendChild(box)
+            })
+        }
+
+        btn.addEventListener('click', getUniversity)
+    </script>
+</body>
+</html>
